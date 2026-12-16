@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio Clipper</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#5b3df5">
 <meta name="claude:search" content="Studio Clipper mengubah video panjang menjadi klip vertikal pendek dengan teks animasi, judul hook, dan zoom. Pengguna memilih momen, menulis teks, lalu mengunduh hasilnya. Editor video pendek untuk Reels, TikTok, dan Shorts.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Press+Start+2P&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -284,7 +288,16 @@ $('lg').onclick=async()=>{
     else{const l=document.createElement('a');l.href=icon;l.download='logo-studio-clipper.png';l.click()}
   }catch(e){$('insmsg').textContent='Unduhan logo dibatalkan.'}
 };
-(async()=>{
+// versi web biasa (Vercel): instal sebagai PWA
+if(!window.claude){
+  $('ai').hidden=true;$('aimsg').textContent='Saran teks AI hanya tersedia di versi Claude.';
+  navigator.serviceWorker?.register('/sw.js').catch(()=>{});
+  let ask;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ins').hidden=false;$('insmsg').textContent=''});
+  addEventListener('appinstalled',()=>{$('ins').hidden=true;$('insmsg').textContent='Aplikasi terpasang.'});
+  $('ins').onclick=()=>{if(!ask)return;ask.prompt();ask=null;$('ins').hidden=true};
+}
+if(window.claude)(async()=>{
   const hint='Untuk menginstal, buka halaman ini di aplikasi Claude desktop, lalu pilih “Install as app” di menu artifact.';
   try{
     const desk=window.claude?.use?await claude.use('desktop'):null;
